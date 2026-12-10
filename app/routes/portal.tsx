@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { GlobalErrorBoundary } from "~/components/GlobalErrorBoundary";
 import { requireUser } from "~/powerbid/auth.server";
 import { PowerBidMark } from "~/powerbid/components/ui";
-import { getDb } from "~/powerbid/db.server";
+import { getDb, IS_EPHEMERAL } from "~/powerbid/db.server";
 import type { Role } from "~/powerbid/types";
 import { ROLE_LABEL } from "~/powerbid/types";
 
@@ -17,7 +17,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     id: u.id,
     label: `${u.name} — ${ROLE_LABEL[u.role]}, ${db.orgs.find((o) => o.id === u.orgId)?.name}`,
   }));
-  return { user, orgName: org.name, personas };
+  return { user, orgName: org.name, personas, ephemeral: IS_EPHEMERAL };
 }
 
 const NAV: { label: string; to: string; roles: Role[]; end?: boolean }[] = [
@@ -30,7 +30,7 @@ const NAV: { label: string; to: string; roles: Role[]; end?: boolean }[] = [
 ];
 
 export default function PortalLayout() {
-  const { user, orgName, personas } = useLoaderData<typeof loader>();
+  const { user, orgName, personas, ephemeral } = useLoaderData<typeof loader>();
   const [open, setOpen] = useState(false);
   const location = useLocation();
   useEffect(() => setOpen(false), [location.pathname]);
@@ -126,6 +126,11 @@ export default function PortalLayout() {
             </button>
           </Form>
         </header>
+        {ephemeral && (
+          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-900 md:px-8">
+            Demo instance: changes and uploads are temporary and reset when the server restarts.
+          </div>
+        )}
         <main className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
           <Outlet />
         </main>

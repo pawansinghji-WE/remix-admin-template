@@ -11,6 +11,20 @@ npm run dev          # http://localhost:5173
 
 You don't need Supabase or any environment variables. On first run, demo data is written to `./.data/powerbid.json`, and uploaded files go to `./.data/uploads/`. To restore the demo data, sign in as the Bloom admin and click **Reset demo data** in the sidebar.
 
+## Deploy a shareable demo on Netlify
+
+1. In Netlify, go to **Add new project → Import an existing project → GitHub** and choose this repository.
+2. Set **Branch to deploy** to the branch that contains PowerBid. Leave the build settings alone: `netlify.toml` already sets them (`npm run build`, publish folder `build/client`).
+3. Under **Environment variables**, add `SESSION_SECRET` with any long random string. This signs the sign-in cookie. You don't need Supabase.
+4. Click **Deploy**. Your demo link is the `https://<name>.netlify.app` URL.
+
+On Netlify, the portal stores its data in the server function's temporary folder, and a banner tells visitors that changes are temporary. Keep in mind:
+
+- **Data resets.** It returns to the demo data whenever Netlify recycles the function: after a period of no traffic, and on every new deploy.
+- **Instances don't share data.** Under heavier traffic Netlify can run more than one copy of the function, and each copy has its own data. Someone could then see a project or upload disappear between clicks. For a few people clicking through a demo this is rarely noticeable.
+
+Both problems go away once storage moves to a real database (see *Before production*).
+
 ## What the MVP covers (mapped to the deck)
 
 | Deck requirement | Where it is in the portal |
@@ -62,7 +76,7 @@ app/routes/
 These are the gaps between this MVP and a deployable system. They line up with the deck's next steps (IT security review, choosing internal or external build resources).
 
 - **Authentication.** Replace the persona picker in `auth.server.ts` with SSO for Bloom staff and invited accounts (magic link or passwordless) for owners and bidders.
-- **Database and file storage.** Swap `db.server.ts` for Postgres (the template already includes Supabase) and `uploads.server.ts` for object storage. Local JSON files are not persisted on serverless hosts such as Netlify Functions.
+- **Database and file storage.** Swap `db.server.ts` for Postgres (the template already includes Supabase) and `uploads.server.ts` for object storage (for example Supabase Storage or Netlify Blobs). Until then, a Netlify deploy keeps its data in temporary storage, which resets.
 - **Notifications.** Email bidders when they are invited, when documents change, and when bidding closes.
 - **Bid security.** Keep bids sealed until the due date if Bloom's process requires it, add a server-side cutoff at the due date, and add per-document access logs.
 - **Legal.** Get the "Bloom PowerBid" name cleared, and replace the placeholder NDA text with Legal's language.
