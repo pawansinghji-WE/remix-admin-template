@@ -1,5 +1,7 @@
 # Welcome to Remix Admin Template!
 
+> **Bloom PowerBid MVP:** this repo now also contains the PowerBid project bidding portal (`/` and `/portal`). It runs without Supabase. See [POWERBID.md](./POWERBID.md).
+
 **View demo:** [https://remix-admin-template.netlify.app/](https://remix-admin-template.netlify.app/)
 
 The Remix Supabase starter demonstrates how to integrate **Supabase** into an Remix project deployed on Netlify.

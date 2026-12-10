@@ -14,3 +14,5 @@ supabase/.temp
 
 # netlify
 .netlify
+# PowerBid local data store (JSON db + uploaded documents)
+/.data

@@ -1,0 +1,4 @@
+[remix-serve] http://localhost:3123 (http://192.0.2.2:3123)
+POST /?index 302 - - 12.583 ms
+GET /portal/projects/prj-7 200 - - 34.989 ms
+
